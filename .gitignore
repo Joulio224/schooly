@@ -1,5 +1,13 @@
+# Dépendances
 node_modules/
-dist/
+**/node_modules/
+
+# Secrets et données perso (ne jamais commit)
 .env
+**/.env
 *.har
+
+# Divers
+dist/
+.netlify/
 .DS_Store

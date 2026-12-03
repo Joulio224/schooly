@@ -3,7 +3,7 @@
 const UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
-interface Cookie {
+export interface Cookie {
   name: string;
   value: string;
   domain: string;
@@ -61,13 +61,20 @@ export class Session {
     throw new Error("Trop de redirections");
   }
 
+  /** Cookies qui s'appliquent à ce site (pour les sauvegarder). */
+  cookiesPour(u: URL): Cookie[] {
+    return this.cookies.filter(
+      (c) => (u.hostname === c.domain || u.hostname.endsWith("." + c.domain)) && u.pathname.startsWith(c.path),
+    );
+  }
+
+  /** Recharge des cookies sauvegardés. */
+  importer(cookies: Cookie[]): void {
+    this.cookies = cookies.map((c) => ({ name: c.name, value: c.value, domain: c.domain, path: c.path }));
+  }
+
   private cookieHeader(u: URL): string {
-    return this.cookies
-      .filter(
-        (c) =>
-          (u.hostname === c.domain || u.hostname.endsWith("." + c.domain)) &&
-          u.pathname.startsWith(c.path),
-      )
+    return this.cookiesPour(u)
       .map((c) => `${c.name}=${c.value}`)
       .join("; ");
   }

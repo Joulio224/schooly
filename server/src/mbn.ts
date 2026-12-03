@@ -1,26 +1,68 @@
 import * as cheerio from "cheerio";
-import { Session, type Reponse } from "./session.js";
+import { Session, type Cookie, type Reponse } from "./session.js";
 import { parseDevoirs, type Devoir } from "./parse.js";
 
 export type { Devoir };
+export type CookieMbn = Cookie;
 
 /** Identifiant ou mot de passe refusé. */
 export class ErreurAuth extends Error {}
 /** La session MBN a expiré : il faut se reconnecter. */
 export class ErreurSession extends Error {}
+/** Établissement introuvable ou nom invalide. */
+export class ErreurEtab extends Error {}
+
+/** Accepte "lyc-vincent" ou l'adresse complète collée depuis le navigateur. */
+export function normaliserEtab(saisie: string): string {
+  let s = saisie.trim().toLowerCase();
+  if (s.includes(".") || s.includes("/")) {
+    try {
+      s = new URL(s.startsWith("http") ? s : `https://${s}`).hostname;
+    } catch {
+      /* on garde la saisie telle quelle, elle sera rejetée plus bas */
+    }
+    s = s.replace(/\.monbureaunumerique\.fr$/, "");
+  }
+  return s;
+}
 
 export class MbnClient {
   private session = new Session();
   private base: string;
+  /** Sous-domaine normalisé de l'établissement, ex. "lyc-vincent" */
+  readonly etab: string;
 
-  /** etab = sous-domaine de l'établissement, ex. "lyc-vincent" */
+  /** etab = sous-domaine de l'établissement, ex. "lyc-vincent" (ou son adresse complète) */
   constructor(etab: string) {
-    this.base = `https://${etab}.monbureaunumerique.fr`;
+    const e = normaliserEtab(etab);
+    // Liste stricte : le serveur ne contacte jamais autre chose que *.monbureaunumerique.fr
+    if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(e)) throw new ErreurEtab("Nom d'établissement invalide.");
+    this.etab = e;
+    this.base = `https://${e}.monbureaunumerique.fr`;
+  }
+
+  /** Recrée un client à partir de cookies de session sauvegardés (sans se reconnecter). */
+  static depuis(etab: string, cookies: CookieMbn[]): MbnClient {
+    const c = new MbnClient(etab);
+    c.session.importer(cookies);
+    return c;
+  }
+
+  /** Cookies de session MBN à sauvegarder (uniquement ceux de l'établissement). */
+  exporterCookies(): CookieMbn[] {
+    return this.session.cookiesPour(new URL(this.base));
   }
 
   /** Connexion via CAS -> EduConnect (SAML). Lève une erreur si ça échoue. */
   async login(user: string, pass: string): Promise<void> {
-    let page = await this.session.request(`${this.base}/sg.do?PROC=PAGE_ACCUEIL&ACTION=VALIDER`);
+    let page: Reponse;
+    try {
+      page = await this.session.request(`${this.base}/sg.do?PROC=PAGE_ACCUEIL&ACTION=VALIDER`);
+    } catch {
+      throw new ErreurEtab("Établissement introuvable.");
+    }
+    // Pas redirigé vers la connexion et pas connecté : cette adresse n'est pas un ENT MBN.
+    if (page.url.startsWith(this.base) && !this.csrfAccueil(page)) throw new ErreurEtab("Établissement introuvable.");
 
     // Page de choix du fournisseur (WAYF du CAS) : on choisit EduConnect (EDU)
     if (page.url.startsWith("https://cas.monbureaunumerique.fr/login")) {

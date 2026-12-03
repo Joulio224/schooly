@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Schooly">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Schooly</title>
+  <style>
+    :root {
+      --bg: #f4f5f9; --card: #ffffff; --text: #1c1d26; --muted: #6b6f80;
+      --accent: #4f46e5; --done: #16a34a; --line: #e4e6ee; --err: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #111218; --card: #1b1d27; --text: #eceef6; --muted: #9094a8; --accent: #818cf8; --done: #4ade80; --line: #2a2d3b; --err: #f87171; }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button { font: inherit; cursor: pointer; }
+
+    /* Connexion */
+    #login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-box { width: 100%; max-width: 360px; }
+    .login-box h1 { font-size: 32px; margin: 0 0 4px; }
+    .login-box p { color: var(--muted); margin: 0 0 20px; }
+    .login-box label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+    .login-box input, .login-box select {
+      width: 100%; padding: 12px; font-size: 16px; color: var(--text); background: var(--card);
+      border: 1px solid var(--line); border-radius: 10px;
+    }
+    .login-box button {
+      width: 100%; margin-top: 20px; padding: 12px; border: 0; border-radius: 10px;
+      background: var(--accent); color: #fff; font-weight: 600;
+    }
+    .login-box button:disabled { opacity: .5; }
+    .aide { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    #login-err { color: var(--err); font-size: 14px; min-height: 20px; margin-top: 12px; }
+
+    /* Liste */
+    header {
+      position: sticky; top: 0; z-index: 5; background: var(--bg);
+      padding: calc(14px + env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--line);
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    h1.titre-app { margin: 0; font-size: 22px; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 0; background: var(--accent); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+    .btn.sec { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+    .btn:disabled { opacity: .5; }
+    .tabs { display: flex; gap: 8px; margin-top: 10px; }
+    .tab { flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 8px; font-size: 15px; }
+    .tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    main { padding: 8px 16px 40px; max-width: 700px; margin: 0 auto; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 22px 0 8px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+    .card .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .matiere { font-weight: 600; font-size: 14px; color: var(--accent); }
+    .etat { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .card.fait .etat { color: var(--done); }
+    .card.fait .titre { opacity: .6; }
+    .titre { margin-top: 4px; }
+    .detail { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+    .card.ouvert .detail { display: block; }
+    .info { text-align: center; color: var(--muted); padding: 40px 0; }
+    .info.erreur { color: var(--err); }
+    #maj { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <section id="login" hidden>
+    <form class="login-box" id="login-form">
+      <h1>Schooly</h1>
+      <p>Connecte-toi avec ton compte EduConnect.</p>
+      <label for="etab">Établissement</label>
+      <select id="etab" name="etab"></select>
+      <label for="etab-autre">Ou autre établissement</label>
+      <input id="etab-autre" type="text" placeholder="ex. lyc-vincent" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="aide">Le début de l'adresse de ton ENT : <b>lyc-vincent</b>.monbureaunumerique.fr (tu peux aussi coller l'adresse entière).</div>
+      <label for="user">Identifiant</label>
+      <input id="user" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" required>
+      <label for="pass">Mot de passe</label>
+      <input id="pass" name="password" type="password" autocomplete="current-password" required>
+      <button id="login-btn" type="submit">Se connecter</button>
+      <div id="login-err" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <header>
+      <div class="top">
+        <h1 class="titre-app">Schooly</h1>
+        <div class="actions">
+          <button id="refresh" class="btn" type="button">Actualiser</button>
+          <button id="logout" class="btn sec" type="button">Quitter</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab on" data-filtre="afaire" type="button">À faire</button>
+        <button class="tab" data-filtre="tout" type="button">Tout</button>
+      </div>
+      <div id="maj"></div>
+    </header>
+    <main id="liste"><p class="info">Chargement…</p></main>
+  </section>
+
+  <script>
+    let devoirs = [];
+    let filtre = "afaire";
+    const $ = (id) => document.getElementById(id);
+    const liste = $("liste");
+
+    function el(tag, classe, texte) {
+      const n = document.createElement(tag);
+      if (classe) n.className = classe;
+      if (texte !== undefined) n.textContent = texte;
+      return n;
+    }
+
+    function montrer(vue) {
+      $("login").hidden = vue !== "login";
+      $("app").hidden = vue !== "app";
+      if (vue === "login") $("user").focus();
+    }
+
+    async function appel(chemin, options) {
+      const r = await fetch(chemin, options);
+      let data = {};
+      try { data = await r.json(); } catch (e) { /* réponse vide */ }
+      return { ok: r.ok, status: r.status, data };
+    }
+
+    function afficher() {
+      liste.replaceChildren();
+      const visibles = devoirs.filter((d) => filtre === "tout" || !d.fait);
+      if (visibles.length === 0) {
+        liste.append(el("p", "info", filtre === "afaire" ? "Rien à faire, bravo !" : "Aucun devoir."));
+        return;
+      }
+      let dateCourante = null;
+      for (const d of visibles) {
+        if (d.pourLe !== dateCourante) {
+          dateCourante = d.pourLe;
+          liste.append(el("h2", "", "Pour le " + d.pourLe));
+        }
+        const carte = el("div", "card" + (d.fait ? " fait" : ""));
+        const ligne = el("div", "row");
+        ligne.append(el("span", "matiere", d.matiere), el("span", "etat", d.fait ? "Fait" : "À faire"));
+        carte.append(ligne, el("div", "titre", d.titre));
+        const detail = el("div", "detail", d.detail || "Pas de détail.");
+        if (d.donneLe) detail.append(el("div", "", "Donné le " + d.donneLe));
+        carte.append(detail);
+        carte.addEventListener("click", () => carte.classList.toggle("ouvert"));
+        liste.append(carte);
+      }
+    }
+
+    async function charger(force) {
+      $("refresh").disabled = true;
+      try {
+        const r = await appel("/api/devoirs" + (force ? "?refresh=1" : ""));
+        if (r.status === 401) {
+          montrer("login");
+          if (r.data.error && r.data.error !== "Non connecté") $("login-err").textContent = r.data.error;
+          return;
+        }
+        if (!r.ok) throw new Error(r.data.error || "Erreur serveur");
+        devoirs = r.data.devoirs;
+        $("maj").textContent = "Mis à jour à " + new Date(r.data.misAJour).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        montrer("app");
+        afficher();
+      } catch (e) {
+        montrer("app");
+        liste.replaceChildren(el("p", "info erreur", "Impossible de charger les devoirs : " + e.message));
+      } finally {
+        $("refresh").disabled = false;
+      }
+    }
+
+    function lire(cle, defaut) {
+      try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch (e) { return defaut; }
+    }
+    function ecrire(cle, valeur) {
+      try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* stockage indisponible */ }
+    }
+
+    // "https://lyc-vincent.monbureaunumerique.fr/..." -> "lyc-vincent"
+    function normEtab(saisie) {
+      let s = saisie.trim().toLowerCase();
+      if (s.includes(".") || s.includes("/")) {
+        try { s = new URL(s.startsWith("http") ? s : "https://" + s).hostname; } catch (e) { /* on garde tel quel */ }
+        s = s.replace(/\.monbureaunumerique\.fr$/, "");
+      }
+      return s;
+    }
+
+    // Le champ "autre établissement" a priorité s'il est rempli, sinon on prend la liste.
+    function etabChoisi() {
+      const autre = $("etab-autre").value.trim();
+      return autre ? normEtab(autre) : $("etab").value;
+    }
+
+    // Liste = etablissements.json + ceux déjà utilisés sur cet appareil. Tous les champs restent toujours affichés.
+    async function chargerEtabs(selection) {
+      let base = [];
+      try {
+        const r = await fetch("/etablissements.json");
+        if (r.ok) base = await r.json();
+      } catch (e) { /* liste de base indisponible : on garde les établissements mémorisés */ }
+      const vus = new Set();
+      const tous = [...base, ...lire("schooly-etabs", [])]
+        .filter((e) => e && e.id && !vus.has(e.id) && vus.add(e.id))
+        .sort((a, b) => (a.nom || a.id).localeCompare(b.nom || b.id, "fr"));
+      const sel = $("etab");
+      sel.replaceChildren();
+      const vide = el("option", "", "— Choisir un établissement —");
+      vide.value = "";
+      sel.append(vide);
+      for (const e of tous) {
+        const o = el("option", "", e.nom || e.id);
+        o.value = e.id;
+        sel.append(o);
+      }
+      const voulu = selection || lire("schooly-etab", "");
+      sel.value = tous.some((e) => e.id === voulu) ? voulu : "";
+    }
+
+    // Choisir dans la liste vide le champ libre, et inversement.
+    $("etab").addEventListener("change", () => { $("etab-autre").value = ""; });
+    $("etab-autre").addEventListener("input", () => { $("etab").value = ""; });
+
+    $("login-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const btn = $("login-btn");
+      btn.disabled = true;
+      btn.textContent = "Connexion…";
+      $("login-err").textContent = "";
+      if (!etabChoisi()) {
+        $("login-err").textContent = "Choisis ou saisis ton établissement.";
+        btn.disabled = false;
+        btn.textContent = "Se connecter";
+        return;
+      }
+      try {
+        const r = await appel("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ etab: etabChoisi(), user: $("user").value, pass: $("pass").value }),
+        });
+        if (!r.ok) {
+          $("login-err").textContent = r.data.error || "Connexion impossible.";
+          return;
+        }
+        $("pass").value = "";
+        const id = etabChoisi();
+        const perso = lire("schooly-etabs", []);
+        if (!perso.some((e) => e.id === id)) ecrire("schooly-etabs", [...perso, { id, nom: id }]);
+        ecrire("schooly-etab", id);
+        $("etab-autre").value = "";
+        await chargerEtabs(id);
+        liste.replaceChildren(el("p", "info", "Chargement…"));
+        await charger(true);
+      } catch (e) {
+        $("login-err").textContent = "Serveur injoignable.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Se connecter";
+      }
+    });
+
+    $("refresh").addEventListener("click", () => charger(true));
+    $("logout").addEventListener("click", async () => {
+      await appel("/api/logout", { method: "POST" });
+      devoirs = [];
+      montrer("login");
+    });
+    document.querySelectorAll(".tab").forEach((t) =>
+      t.addEventListener("click", () => {
+        filtre = t.dataset.filtre;
+        document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+        afficher();
+      }),
+    );
+
+    chargerEtabs();
+    charger(false);
+  </script>
+</body>
+</html>
