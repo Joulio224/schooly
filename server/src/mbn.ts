@@ -4,6 +4,11 @@ import { parseDevoirs, type Devoir } from "./parse.js";
 
 export type { Devoir };
 
+/** Identifiant ou mot de passe refusé. */
+export class ErreurAuth extends Error {}
+/** La session MBN a expiré : il faut se reconnecter. */
+export class ErreurSession extends Error {}
+
 export class MbnClient {
   private session = new Session();
   private base: string;
@@ -37,7 +42,7 @@ export class MbnClient {
       if (saml.length) {
         page = await this.soumettre(page, $, saml, {});
       } else if (auth.length) {
-        if (++credsEnvoyes > 1) throw new Error("Identifiants refusés par EduConnect.");
+        if (++credsEnvoyes > 1) throw new ErreurAuth("Identifiants refusés par EduConnect.");
         page = await this.soumettre(page, $, auth, {
           j_username: user,
           j_password: pass,
@@ -57,6 +62,7 @@ export class MbnClient {
     const r = await this.session.request(
       `${this.base}/sg.do?PROC=TRAVAIL_A_FAIRE&ACTION=AFFICHER_ELEVES_TAF&filtreAVenir=true&withTypesRemise=true&withRessourcesConsigne=true`,
     );
+    if (!this.csrfAccueil(r)) throw new ErreurSession("Session expirée.");
     return parseDevoirs(r.text);
   }
 

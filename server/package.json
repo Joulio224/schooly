@@ -1,10 +1,11 @@
 {
   "name": "schooly-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "devoirs": "tsx --env-file=.env src/cli.ts",
+    "start": "tsx --env-file=.env src/api.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
