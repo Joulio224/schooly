@@ -46,10 +46,10 @@
     .aide { font-size: 12px; color: var(--muted); margin-top: 4px; }
     #login-err { color: var(--err); font-size: 14px; min-height: 20px; margin-top: 12px; }
 
-    /* Liste */
+    /* Application */
     header {
       position: sticky; top: 0; z-index: 5; background: var(--bg);
-      padding: calc(14px + env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--line);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 0; border-bottom: 1px solid var(--line);
     }
     .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     h1.titre-app { margin: 0; font-size: 22px; }
@@ -57,11 +57,20 @@
     .btn { border: 0; background: var(--accent); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 15px; }
     .btn.sec { background: var(--card); color: var(--text); border: 1px solid var(--line); }
     .btn:disabled { opacity: .5; }
-    .tabs { display: flex; gap: 8px; margin-top: 10px; }
+    .btn.large { width: 100%; margin-top: 14px; padding: 12px; font-size: 16px; }
+    .vues { display: flex; margin-top: 8px; }
+    .vue { flex: 1; position: relative; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); padding: 8px 0; font-size: 15px; font-weight: 600; }
+    .vue.on { color: var(--accent); border-bottom-color: var(--accent); }
+    .badge { position: absolute; top: 1px; right: 4px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--err); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+    main { padding: 8px 16px 48px; max-width: 700px; margin: 0 auto; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 22px 0 8px; }
+    .tabs { display: flex; gap: 8px; margin: 10px 0 4px; }
     .tab { flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 8px; font-size: 15px; }
     .tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-    main { padding: 8px 16px 40px; max-width: 700px; margin: 0 auto; }
-    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 22px 0 8px; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 16px; padding: 4px 12px; font-size: 13px; }
+    .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
     .card .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     .matiere { font-weight: 600; font-size: 14px; color: var(--accent); }
@@ -73,7 +82,55 @@
     .card.ouvert .detail { display: block; }
     .info { text-align: center; color: var(--muted); padding: 40px 0; }
     .info.erreur { color: var(--err); }
-    #maj { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .maj { font-size: 12px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+    .panneau { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+    .panneau .tete { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+    .panneau .tete b { font-size: 15px; }
+    .lien { background: none; border: 0; color: var(--accent); font-size: 14px; padding: 0; }
+    .gros { font-size: 40px; font-weight: 700; line-height: 1.1; }
+    .gros small { font-size: 15px; font-weight: 400; color: var(--muted); }
+    .discret { font-size: 13px; color: var(--muted); }
+    .ligne { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .ligne:last-child { border-bottom: 0; }
+    .ligne .moy { font-weight: 700; white-space: nowrap; }
+    .ligne .moy small { font-weight: 400; color: var(--muted); }
+    .ligne.cliquable { cursor: pointer; }
+    .ligne .g { font-weight: 700; }
+
+    .resume { display: flex; gap: 10px; margin: 14px 0 4px; }
+    .resume .bloc { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .resume .grand { font-size: 28px; font-weight: 700; }
+    .resume .lib { font-size: 12px; color: var(--muted); }
+    .note-carte .row .grand { font-size: 20px; font-weight: 700; white-space: nowrap; }
+    .note-carte .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    select.champ, .formulaire input[type=text], .formulaire textarea, .sim input, .recherche input {
+      width: 100%; padding: 10px 12px; font-size: 16px; color: var(--text); background: var(--card);
+      border: 1px solid var(--line); border-radius: 10px; font-family: inherit;
+    }
+    select.champ { margin-top: 10px; }
+    .etapes { color: var(--muted); font-size: 15px; padding-left: 20px; margin: 8px 0 14px; }
+    .formulaire label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+    .formulaire textarea { min-height: 70px; }
+    .fichier { display: block; text-align: center; padding: 12px; border: 1px dashed var(--accent); border-radius: 10px; color: var(--accent); font-weight: 600; cursor: pointer; }
+    .fichier input { display: none; }
+    .ok { color: var(--done); font-size: 14px; margin-top: 6px; }
+    .lien-delier { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; }
+    .sim .champs { display: flex; gap: 8px; margin-top: 8px; }
+    .sim .champs label { flex: 1; font-size: 12px; color: var(--muted); }
+    .sim .champs input { margin-top: 2px; }
+    .sim .resultat { margin-top: 10px; font-size: 15px; }
+
+    .msg { cursor: pointer; }
+    .msg .de { font-weight: 400; }
+    .msg.nonlu .de, .msg.nonlu .objet { font-weight: 700; }
+    .msg .objet { margin-top: 2px; }
+    .msg .apercu { margin-top: 2px; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .msg .date { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .recherche { display: flex; gap: 8px; margin: 10px 0 4px; }
+    .lecture h3 { margin: 6px 0 4px; font-size: 19px; }
+    .lecture .corps { white-space: pre-wrap; word-wrap: break-word; margin-top: 14px; font-size: 16px; line-height: 1.5; }
+    .pj { display: inline-block; margin: 8px 6px 0 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -94,7 +151,6 @@
       <div id="login-err" role="alert"></div>
     </form>
   </section>
-
   <section id="app" hidden>
     <header>
       <div class="top">
@@ -104,195 +160,20 @@
           <button id="logout" class="btn sec" type="button">Quitter</button>
         </div>
       </div>
-      <div class="tabs">
-        <button class="tab on" data-filtre="afaire" type="button">À faire</button>
-        <button class="tab" data-filtre="tout" type="button">Tout</button>
-      </div>
-      <div id="maj"></div>
+      <nav class="vues">
+        <button class="vue on" data-vue="accueil" type="button">Accueil</button>
+        <button class="vue" data-vue="devoirs" type="button">Devoirs</button>
+        <button class="vue" data-vue="notes" type="button">Notes</button>
+        <button class="vue" data-vue="messages" type="button">Messages<span class="badge" id="badge" hidden></span></button>
+      </nav>
     </header>
-    <main id="liste"><p class="info">Chargement…</p></main>
+    <main id="v-accueil"></main>
+    <main id="v-devoirs" hidden></main>
+    <main id="v-notes" hidden></main>
+    <main id="v-messages" hidden></main>
   </section>
 
-  <script>
-    let devoirs = [];
-    let filtre = "afaire";
-    const $ = (id) => document.getElementById(id);
-    const liste = $("liste");
-
-    function el(tag, classe, texte) {
-      const n = document.createElement(tag);
-      if (classe) n.className = classe;
-      if (texte !== undefined) n.textContent = texte;
-      return n;
-    }
-
-    function montrer(vue) {
-      $("login").hidden = vue !== "login";
-      $("app").hidden = vue !== "app";
-      if (vue === "login") $("user").focus();
-    }
-
-    async function appel(chemin, options) {
-      const r = await fetch(chemin, options);
-      let data = {};
-      try { data = await r.json(); } catch (e) { /* réponse vide */ }
-      return { ok: r.ok, status: r.status, data };
-    }
-
-    function afficher() {
-      liste.replaceChildren();
-      const visibles = devoirs.filter((d) => filtre === "tout" || !d.fait);
-      if (visibles.length === 0) {
-        liste.append(el("p", "info", filtre === "afaire" ? "Rien à faire, bravo !" : "Aucun devoir."));
-        return;
-      }
-      let dateCourante = null;
-      for (const d of visibles) {
-        if (d.pourLe !== dateCourante) {
-          dateCourante = d.pourLe;
-          liste.append(el("h2", "", "Pour le " + d.pourLe));
-        }
-        const carte = el("div", "card" + (d.fait ? " fait" : ""));
-        const ligne = el("div", "row");
-        ligne.append(el("span", "matiere", d.matiere), el("span", "etat", d.fait ? "Fait" : "À faire"));
-        carte.append(ligne, el("div", "titre", d.titre));
-        const detail = el("div", "detail", d.detail || "Pas de détail.");
-        if (d.donneLe) detail.append(el("div", "", "Donné le " + d.donneLe));
-        carte.append(detail);
-        carte.addEventListener("click", () => carte.classList.toggle("ouvert"));
-        liste.append(carte);
-      }
-    }
-
-    async function charger(force) {
-      $("refresh").disabled = true;
-      try {
-        const r = await appel("/api/devoirs" + (force ? "?refresh=1" : ""));
-        if (r.status === 401) {
-          montrer("login");
-          if (r.data.error && r.data.error !== "Non connecté") $("login-err").textContent = r.data.error;
-          return;
-        }
-        if (!r.ok) throw new Error(r.data.error || "Erreur serveur");
-        devoirs = r.data.devoirs;
-        $("maj").textContent = "Mis à jour à " + new Date(r.data.misAJour).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-        montrer("app");
-        afficher();
-      } catch (e) {
-        montrer("app");
-        liste.replaceChildren(el("p", "info erreur", "Impossible de charger les devoirs : " + e.message));
-      } finally {
-        $("refresh").disabled = false;
-      }
-    }
-
-    function lire(cle, defaut) {
-      try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch (e) { return defaut; }
-    }
-    function ecrire(cle, valeur) {
-      try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) { /* stockage indisponible */ }
-    }
-
-    // "https://lyc-vincent.monbureaunumerique.fr/..." -> "lyc-vincent"
-    function normEtab(saisie) {
-      let s = saisie.trim().toLowerCase();
-      if (s.includes(".") || s.includes("/")) {
-        try { s = new URL(s.startsWith("http") ? s : "https://" + s).hostname; } catch (e) { /* on garde tel quel */ }
-        s = s.replace(/\.monbureaunumerique\.fr$/, "");
-      }
-      return s;
-    }
-
-    // Le champ "autre établissement" a priorité s'il est rempli, sinon on prend la liste.
-    function etabChoisi() {
-      const autre = $("etab-autre").value.trim();
-      return autre ? normEtab(autre) : $("etab").value;
-    }
-
-    // Liste = etablissements.json + ceux déjà utilisés sur cet appareil. Tous les champs restent toujours affichés.
-    async function chargerEtabs(selection) {
-      let base = [];
-      try {
-        const r = await fetch("/etablissements.json");
-        if (r.ok) base = await r.json();
-      } catch (e) { /* liste de base indisponible : on garde les établissements mémorisés */ }
-      const vus = new Set();
-      const tous = [...base, ...lire("schooly-etabs", [])]
-        .filter((e) => e && e.id && !vus.has(e.id) && vus.add(e.id))
-        .sort((a, b) => (a.nom || a.id).localeCompare(b.nom || b.id, "fr"));
-      const sel = $("etab");
-      sel.replaceChildren();
-      const vide = el("option", "", "— Choisir un établissement —");
-      vide.value = "";
-      sel.append(vide);
-      for (const e of tous) {
-        const o = el("option", "", e.nom || e.id);
-        o.value = e.id;
-        sel.append(o);
-      }
-      const voulu = selection || lire("schooly-etab", "");
-      sel.value = tous.some((e) => e.id === voulu) ? voulu : "";
-    }
-
-    // Choisir dans la liste vide le champ libre, et inversement.
-    $("etab").addEventListener("change", () => { $("etab-autre").value = ""; });
-    $("etab-autre").addEventListener("input", () => { $("etab").value = ""; });
-
-    $("login-form").addEventListener("submit", async (ev) => {
-      ev.preventDefault();
-      const btn = $("login-btn");
-      btn.disabled = true;
-      btn.textContent = "Connexion…";
-      $("login-err").textContent = "";
-      if (!etabChoisi()) {
-        $("login-err").textContent = "Choisis ou saisis ton établissement.";
-        btn.disabled = false;
-        btn.textContent = "Se connecter";
-        return;
-      }
-      try {
-        const r = await appel("/api/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ etab: etabChoisi(), user: $("user").value, pass: $("pass").value }),
-        });
-        if (!r.ok) {
-          $("login-err").textContent = r.data.error || "Connexion impossible.";
-          return;
-        }
-        $("pass").value = "";
-        const id = etabChoisi();
-        const perso = lire("schooly-etabs", []);
-        if (!perso.some((e) => e.id === id)) ecrire("schooly-etabs", [...perso, { id, nom: id }]);
-        ecrire("schooly-etab", id);
-        $("etab-autre").value = "";
-        await chargerEtabs(id);
-        liste.replaceChildren(el("p", "info", "Chargement…"));
-        await charger(true);
-      } catch (e) {
-        $("login-err").textContent = "Serveur injoignable.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Se connecter";
-      }
-    });
-
-    $("refresh").addEventListener("click", () => charger(true));
-    $("logout").addEventListener("click", async () => {
-      await appel("/api/logout", { method: "POST" });
-      devoirs = [];
-      montrer("login");
-    });
-    document.querySelectorAll(".tab").forEach((t) =>
-      t.addEventListener("click", () => {
-        filtre = t.dataset.filtre;
-        document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
-        afficher();
-      }),
-    );
-
-    chargerEtabs();
-    charger(false);
-  </script>
+  <script src="/vendor/jsQR.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>

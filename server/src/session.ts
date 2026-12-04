@@ -18,6 +18,7 @@ export interface Reponse {
 
 export interface Options {
   form?: Record<string, string>; // si présent : POST x-www-form-urlencoded
+  json?: unknown; // si présent : POST application/json
   headers?: Record<string, string>;
 }
 
@@ -25,10 +26,12 @@ export class Session {
   private cookies: Cookie[] = [];
 
   async request(url: string, opts: Options = {}): Promise<Reponse> {
-    let method = opts.form ? "POST" : "GET";
+    let method = opts.form || opts.json !== undefined ? "POST" : "GET";
     let body: string | undefined = opts.form
       ? new URLSearchParams(opts.form).toString()
-      : undefined;
+      : opts.json !== undefined
+        ? JSON.stringify(opts.json)
+        : undefined;
     let current = url;
 
     for (let i = 0; i < 20; i++) {
@@ -41,7 +44,9 @@ export class Session {
       };
       const cookie = this.cookieHeader(u);
       if (cookie) headers.Cookie = cookie;
-      if (body !== undefined) headers["Content-Type"] = "application/x-www-form-urlencoded";
+      if (body !== undefined) {
+        headers["Content-Type"] = opts.json !== undefined ? "application/json; charset=utf-8" : "application/x-www-form-urlencoded";
+      }
 
       const res = await fetch(current, { method, headers, body, redirect: "manual" });
       this.store(u, res.headers.getSetCookie());

@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import { Session, type Cookie, type Reponse } from "./session.js";
 import { parseDevoirs, type Devoir } from "./parse.js";
+import { Zimbra } from "./zimbra.js";
 
 export type { Devoir };
 export type CookieMbn = Cookie;
@@ -9,8 +10,19 @@ export type CookieMbn = Cookie;
 export class ErreurAuth extends Error {}
 /** La session MBN a expiré : il faut se reconnecter. */
 export class ErreurSession extends Error {}
-/** Établissement introuvable ou nom invalide. */
-export class ErreurEtab extends Error {}
+/** Établissement introuvable ou nom invalide. `detail` aide à comprendre pourquoi (sans donnée secrète). */
+export class ErreurEtab extends Error {
+  constructor(message: string, readonly detail: string = "") {
+    super(message);
+  }
+}
+
+/** Texte court décrivant une erreur réseau (ex. "fetch failed / ENOTFOUND"), sans donnée secrète. */
+export function decrire(e: unknown): string {
+  if (!(e instanceof Error)) return "erreur inconnue";
+  const cause = (e as { cause?: { code?: string; message?: string } }).cause;
+  return [e.message, cause?.code ?? cause?.message].filter(Boolean).join(" / ");
+}
 
 /** Accepte "lyc-vincent" ou l'adresse complète collée depuis le navigateur. */
 export function normaliserEtab(saisie: string): string {
@@ -48,9 +60,22 @@ export class MbnClient {
     return c;
   }
 
-  /** Cookies de session MBN à sauvegarder (uniquement ceux de l'établissement). */
-  exporterCookies(): CookieMbn[] {
-    return this.session.cookiesPour(new URL(this.base));
+  /**
+   * Cookies de session MBN à sauvegarder : ceux de l'établissement et, si `avecCas`,
+   * ceux du CAS (nécessaires pour ouvrir la messagerie sans se reconnecter).
+   */
+  exporterCookies(avecCas = true): CookieMbn[] {
+    const tous = [...this.session.cookiesPour(new URL(this.base)), ...(avecCas ? this.session.cookiesPour(new URL("https://cas.monbureaunumerique.fr/")) : [])];
+    const vus = new Set<string>();
+    return tous.filter((c) => {
+      const cle = `${c.domain}|${c.path}|${c.name}`;
+      return vus.has(cle) ? false : (vus.add(cle), true);
+    });
+  }
+
+  /** Ouvre la messagerie (Zimbra) via l'authentification unique de MBN. */
+  ouvrirMessagerie(hote?: string): Promise<Zimbra> {
+    return Zimbra.ouvrir(this.session, hote);
   }
 
   /** Connexion via CAS -> EduConnect (SAML). Lève une erreur si ça échoue. */
@@ -58,11 +83,14 @@ export class MbnClient {
     let page: Reponse;
     try {
       page = await this.session.request(`${this.base}/sg.do?PROC=PAGE_ACCUEIL&ACTION=VALIDER`);
-    } catch {
-      throw new ErreurEtab("Établissement introuvable.");
+    } catch (e) {
+      throw new ErreurEtab("Établissement introuvable.", "réseau : " + decrire(e));
     }
     // Pas redirigé vers la connexion et pas connecté : cette adresse n'est pas un ENT MBN.
-    if (page.url.startsWith(this.base) && !this.csrfAccueil(page)) throw new ErreurEtab("Établissement introuvable.");
+    if (page.url.startsWith(this.base) && !this.csrfAccueil(page)) {
+      const titre = /<title[^>]*>([^<]{0,60})/i.exec(page.text)?.[1]?.replace(/\s+/g, " ").trim() ?? "";
+      throw new ErreurEtab("Établissement introuvable.", `HTTP ${page.status}${titre ? ', page « ' + titre + ' »' : ""}`);
+    }
 
     // Page de choix du fournisseur (WAYF du CAS) : on choisit EduConnect (EDU)
     if (page.url.startsWith("https://cas.monbureaunumerique.fr/login")) {
