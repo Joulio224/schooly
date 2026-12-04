@@ -20,7 +20,9 @@ export default async (req: Request, context: { ip?: string }): Promise<Response>
     host: url.host,
     secure: url.protocol === "https:",
   });
-  return new Response(r.body, { status: r.status, headers: r.headers });
+  const reponse = new Headers(r.headers);
+  for (const c of r.cookies) reponse.append("Set-Cookie", c);
+  return new Response(r.body, { status: r.status, headers: reponse });
 };
 
 export const config = { path: "/api/*" };

@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "cheerio": "^1.0.0"
+    "cheerio": "^1.0.0",
+    "pawnote": "^1.6.2"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

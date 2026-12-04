@@ -66,7 +66,7 @@ createServer(async (req, res) => {
         host: req.headers.host ?? "",
         secure: false,
       });
-      res.writeHead(r.status, r.headers);
+      res.writeHead(r.status, r.cookies.length ? { ...r.headers, "Set-Cookie": r.cookies } : r.headers);
       res.end(r.body);
       return;
     }
